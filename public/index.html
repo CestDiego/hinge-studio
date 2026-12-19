@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hinge Studio · Diego Berrocal Lab</title>
+<meta name="description" content="Turn artwork into an interactive 3D post. Explore the gallery, move around a miniature or share your own record sleeve.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob:; media-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="Hinge Studio · 3D posts">
+<meta property="og:description" content="Turn your artwork into something you can look around.">
+<meta property="og:image" content="./cover.jpg">
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+<div id="light"></div>
+<canvas id="view" aria-label="Interactive 3D model. Drag to rotate, pinch to resize or use arrow and plus and minus keys." tabindex="0"></canvas>
+<div id="guide" hidden><span>Align with the fold</span></div>
+<header>
+<button class="glass circle" id="back" aria-label="Open gallery" title="Gallery"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
+<div class="identity"><h1>Hinge Studio</h1><small id="byline">Diego Berrocal Lab</small></div>
+<button class="glass circle" id="edit" disabled aria-label="Create or edit a post"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<button class="glass circle" id="share" disabled title="Share" aria-label="Share post"><svg viewBox="0 0 24 24"><path d="M8 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-3M12 15V2m-4 4 4-4 4 4"/></svg></button>
+<button class="glass circle" id="options" aria-label="Display settings"><svg viewBox="0 0 24 24" class="dots"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+</header>
+<div id="loading" role="status">Loading model…</div>
+<section id="dock" aria-label="Scene controls">
+<div class="glass bar">
+<div id="status" role="status">Drag to rotate<br>Pinch to resize</div>
+<button id="center">Recenter</button>
+<button id="camera">Start camera</button>
+</div>
+<nav class="glass" aria-label="Select model"></nav>
+</section>
+</main>
+<dialog id="settings">
+<div class="dialog-head"><h2>Display</h2><button data-close>Done</button></div>
+<div class="seg" id="modes"><button data-mode="auto">Auto</button><button data-mode="fold">Duo</button><button data-mode="flat">Flat</button></div>
+<p id="current"></p>
+<section id="estimate">
+<div class="reading"><div><strong id="angleValue"></strong><small id="angleSource"></small></div><button id="tilt">Check tilt</button></div>
+<p id="tiltHint" role="status">Optional. With the base flat on a table, use motion access to estimate the opening.</p>
+</section>
+<div id="axes" hidden><div><strong>Eye position</strong><small id="turnInfo"></small></div><div id="scope" aria-hidden="true"><i></i></div></div>
+<div class="group-title">Head movement</div>
+<div class="seg" aria-label="Head movement"><button data-motion="orbit">Look around</button><button data-motion="window">Window</button></div>
+<p id="motionHelp"></p>
+<details id="tuning">
+<summary>Fine-tune manually</summary>
+<div id="calibrate">
+<label>Fold angle <output for="angle"></output></label><input aria-label="Fold angle" type="range" id="angle" min="85" max="145">
+<label>Fold position <output for="offset"></output></label><input aria-label="Fold position" type="range" id="offset" min="-18" max="18" step=".25">
+</div>
+<label>Viewing angle <output for="elevation"></output></label><input aria-label="Viewing angle" type="range" id="elevation" min="18" max="56">
+<label>Scale <output for="zoom"></output></label><input aria-label="Scale" type="range" id="zoom" min="55" max="165">
+</details>
+<p>Video stays on this device. Tracking centers itself when it finds your eyes.</p>
+<button class="plain" id="reset">Restore defaults</button>
+</dialog>
+<dialog id="library" aria-labelledby="galleryTitle">
+<div class="dialog-head"><h2 id="galleryTitle">Hinge Studio</h2><button data-close>Done</button></div>
+<div class="actions">
+<button id="create" class="primary">＋ New post</button>
+<button id="openFile">Open file</button>
+</div>
+<p id="fileStatus" role="status">Open a .hinge post or a self-contained GLB up to 40 MB.</p>
+<input type="file" id="modelInput" accept=".glb,.hinge,model/gltf-binary" hidden>
+<button id="resume" class="plain" hidden>Return to my post</button>
+<div id="libraryContent"></div>
+<div class="extras"><a href="https://github.com/CestDiego/hinge-studio" rel="noopener" target="_blank">GitHub ↗</a><a href="https://github.com/CestDiego/hinge-studio/blob/main/CONTRIBUTING.md" rel="noopener" target="_blank">Contribute ↗</a></div>
+<p class="foot"><a href="https://lab.diegoberrocal.com/">Diego Berrocal Lab</a> · <a href="./THIRD_PARTY.txt">Credits</a></p>
+</dialog>
+<dialog id="artwork" aria-labelledby="postTitle">
+<div class="dialog-head"><h2 id="postTitle">New post</h2><button data-close>Cancel</button></div>
+<button id="replace"><img id="artPreview" alt=""><span>Choose image</span></button>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden>
+<label for="template">Scene</label><select id="template"></select>
+<p id="ratio"></p>
+<label for="name">Title</label><input id="name" maxlength="60" type="text" placeholder="Untitled" autocomplete="off">
+<label for="author">Credit</label><input id="author" maxlength="40" type="text" placeholder="Anonymous" autocomplete="off">
+<p id="imageStatus" role="status">Preview stays in this tab until you share it.</p>
+<button class="primary" id="preview" disabled>Preview in 3D</button>
+</dialog>
+<dialog id="sharing" aria-labelledby="shareTitle">
+<div class="dialog-head"><h2 id="shareTitle">Share post</h2><button data-close>Done</button></div>
+<div id="summary"><img id="shareArt" alt=""><div><strong id="shareName"></strong><small id="shareCredit"></small></div></div>
+<p id="shareHelp"></p>
+<div class="actions"><button id="send" class="primary">Share</button><button id="copy">Copy link</button></div>
+<input id="selectLink" type="text" readonly hidden aria-label="Post link">
+<button class="plain" id="savePost">Save .hinge file ↓</button>
+<p id="feedback" role="status"></p>
+<section id="submit">
+<h3>Submit to the gallery</h3>
+<p>Save your JPEG, then attach it to the public GitHub form. We review the artwork and credit before adding it to the gallery.</p>
+<div class="actions"><button id="download">Save artwork</button><a id="contribute" target="_blank" rel="noopener">Open form ↗</a></div>
+</section>
+<button class="plain" id="remix">Create your own post</button>
+<a class="source" href="https://github.com/CestDiego/hinge-studio" target="_blank" rel="noopener">View source on GitHub ↗</a>
+</dialog>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

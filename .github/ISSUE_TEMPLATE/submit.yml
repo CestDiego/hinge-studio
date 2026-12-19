@@ -1,0 +1,53 @@
+name: Submit a 3D post
+description: Share your artwork for review in the Hinge Studio gallery.
+title: "Gallery · "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Preview your work in [Hinge Studio](https://cestdiego.github.io/hinge-studio/) and choose **Save artwork** to get a JPEG.
+        Your issue and attachment are public. Check for personal details before you upload.
+        A maintainer reviews each post before it appears in the viewer.
+  - type: input
+    id: post_title
+    attributes:
+      label: Post title
+      description: Use up to 60 characters.
+      placeholder: Moonrise
+    validations:
+      required: true
+  - type: input
+    id: artist
+    attributes:
+      label: Credit
+      description: Choose a display name or alias of up to 40 characters.
+      placeholder: Zoë
+    validations:
+      required: true
+  - type: input
+    id: scene
+    attributes:
+      label: Scene template
+      description: |
+        Enter one of the following names.
+        * Miniatures — guilin, cusco, tokyo
+        * Records — tide, flare, echo
+        * Tea tins — matcha, oolong, hibiscus
+      placeholder: echo
+    validations:
+      required: true
+  - type: upload
+    id: artwork
+    attributes:
+      label: Artwork
+      description: Attach one JPEG up to 2 MiB and 2048 pixels on each side.
+    validations:
+      required: true
+      accept: ".jpg,.jpeg"
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Permission
+      options:
+        - label: I have the rights to share this artwork and license it under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with the credit above.
+          required: true

@@ -1,0 +1,25 @@
+{
+  "name": "hinge-studio",
+  "version": "1.0.0",
+  "description": "Share interactive 3D posts on flat or folding screens.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Diego Berrocal",
+  "homepage": "https://cestdiego.github.io/hinge-studio/",
+  "repository": "github:CestDiego/hinge-studio",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test qa/*.test.mjs",
+    "build": "node build.mjs && node scripts/gallery.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.5.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
